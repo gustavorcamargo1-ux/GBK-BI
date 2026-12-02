@@ -736,6 +736,48 @@ tr.mads-row:hover td{background:var(--panel-2)}
 .gloss-ideal{font-size:11.5px;color:var(--txt-3);margin-top:6px}
 .gloss-ideal b{color:var(--txt-2)}
 
+/* ===== Mercado Ads repaginado ===== */
+.mads-topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.mads-topbar-info{flex:1;min-width:0}
+.mads-topbar-info strong{font-size:13px;color:var(--txt-1)}
+.mads-topbar-info span{font-size:12px;color:var(--txt-3);margin-left:8px}
+.mads-topbar-actions{display:flex;gap:6px;flex-shrink:0}
+.mads-kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+@media(max-width:900px){.mads-kpi-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.mads-kpi-row{grid-template-columns:repeat(2,1fr)}}
+.mads-kpi-mini{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;transition:border-color .15s}
+.mads-kpi-mini:hover{border-color:var(--brand)}
+.mads-kpi-mini label{display:block;font-size:10.5px;color:var(--txt-3);text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mads-kpi-mini b{display:block;font-size:16px;font-weight:700;color:var(--txt-1);line-height:1.1}
+.mads-kpi-mini small{font-size:10.5px;color:var(--txt-3)}
+.mads-action-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mads-filter-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:var(--panel-2);border-radius:8px;margin-bottom:8px}
+.mads-filter-row input,.mads-filter-row select{padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--txt-1);font-size:12.5px}
+.mads-filter-row input{flex:1;min-width:140px}
+.mads-chips2{display:flex;gap:5px;flex-wrap:wrap}
+.mads-chip2{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;white-space:nowrap;transition:all .12s}
+.mads-chip2.mads-esc-a{color:#1B8A4B;border-color:#1B8A4B}
+.mads-chip2.mads-esc-m{color:#2E9E43;border-color:#3FB950}
+.mads-chip2.mads-man{color:#4A78C2;border-color:#4A78C2}
+.mads-chip2.mads-red{color:#B07D00;border-color:#E0A100}
+.mads-chip2.mads-pau{color:#E5484D;border-color:#E5484D}
+.mads-chip2.mads-chip-on{font-weight:700}
+.mads-chip2.mads-esc-a.mads-chip-on{background:rgba(27,138,75,.12)}
+.mads-chip2.mads-esc-m.mads-chip-on{background:rgba(63,185,80,.12)}
+.mads-chip2.mads-man.mads-chip-on{background:rgba(74,120,194,.12)}
+.mads-chip2.mads-red.mads-chip-on{background:rgba(224,161,0,.12)}
+.mads-chip2.mads-pau.mads-chip-on{background:rgba(229,72,77,.12)}
+.mads-resumo2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-bottom:10px}
+.mads-rz2{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;border-left:3px solid var(--line)}
+.mads-rz2.rz-red{border-left-color:#E5484D}
+.mads-rz2.rz-yel{border-left-color:#E0A100}
+.mads-rz2.rz-grn{border-left-color:#3FB950}
+.mads-rz2-icon{font-size:18px;line-height:1;flex-shrink:0;margin-top:1px}
+.mads-rz2-body strong{font-size:12.5px;display:block;line-height:1.3;color:var(--txt-1)}
+.mads-rz2-body span{font-size:11.5px;color:var(--txt-3);line-height:1.4}
+.mads-empty{text-align:center;padding:40px 20px;color:var(--txt-3);font-size:14px}
+.mads-empty i{font-size:36px;margin-bottom:10px;display:block;opacity:.35}
+
 #login-form{display:contents}
 
 /* ===== ordenação + cadastro de produto ===== */
@@ -1530,6 +1572,7 @@ textarea#tf-desc{min-height:170px !important;height:170px;max-height:50vh;resize
             <button class="cat-subtab active" data-cst="estoque"><i class="fa-solid fa-boxes-stacked"></i> Catálogo &amp; Estoque</button>
             <button class="cat-subtab" data-cst="margens"><i class="fa-solid fa-chart-line"></i> Margens por Canal</button>
           </div>
+          <button id="pricing-add" class="primary-btn sm" style="margin-left:auto"><i class="fa-solid fa-plus"></i> Adicionar produto</button>
         </div>
 
         <!-- ═══ SUB-VIEW: CATÁLOGO & ESTOQUE ═══ -->
@@ -1545,7 +1588,6 @@ textarea#tf-desc{min-height:170px !important;height:170px;max-height:50vh;resize
               <option value="svenda">Sem venda</option>
               <option value="noean">Sem EAN</option>
             </select>
-            <button id="pricing-add" class="primary-btn sm"><i class="fa-solid fa-plus"></i> Adicionar produto</button>
           </div>
           <div id="est-kpis" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"></div>
           <div class="table-wrap"><table id="est-table" class="simple-table est-tbl"></table></div>
@@ -3365,7 +3407,7 @@ const Compute = {
 
   // agrega um conjunto de vendas enriquecidas
   totals(rows){
-    const t={receitaBruta:0,receitaLiquida:0,taxas:0,frete:0,descontos:0,outras:0,custoERP:0,ads:0,imposto:0,
+    const t={receitaBruta:0,receitaLiquida:0,taxas:0,frete:0,descontos:0,outras:0,custoERP:0,ads:0,adsml:0,imposto:0,
              lucroLiquido:0,lucroOperacional:0,qtd:0,pedidos:new Set(),tabelaBase:0,brutoComTabela:0,valorCliente:0};
     rows.forEach(r=>{
       t.receitaBruta+=r.receitaBruta; t.receitaLiquida+=r.receitaLiquida;
@@ -3377,6 +3419,26 @@ const Compute = {
       if(r.precoTabela>0){ t.tabelaBase+=r.precoTabela*r.qtd; t.brutoComTabela+=r.receitaBruta; }
     });
     t.numPedidos=t.pedidos.size;
+    // Mercado Ads: tratar o investimento total do relatório como custo operacional do período.
+    // Pró-rata: aplica proporção entre período filtrado e período do relatório.
+    if(State.adsml && State.adsml.total && State.adsml.total.invest){
+      const _iso=d=>{ try{ return MercadoAds._toISO(d)||''; }catch(_){ return ''; } };
+      const adsDe=_iso(State.adsml.de), adsAte=_iso(State.adsml.ate);
+      const f=Filters.read();
+      const fDe=(f.from||adsDe), fAte=(f.to||adsAte);
+      let fator=1;
+      if(adsDe&&adsAte&&fDe&&fAte){
+        const ini=fDe>adsDe?fDe:adsDe, fim=fAte<adsAte?fAte:adsAte;
+        const dias=(a,b)=>Math.max(0,Math.floor((Date.parse(b+'T00:00:00')-Date.parse(a+'T00:00:00'))/86400000)+1);
+        const dTot=dias(adsDe,adsAte), dOv=(fim>=ini)?dias(ini,fim):0;
+        if(dTot>0) fator=Math.max(0,Math.min(1,dOv/dTot));
+      }
+      t.adsml=Math.abs(State.adsml.total.invest)*fator;
+      // Adiciona ao total de ADS e ajusta lucro líquido (custo operacional do período)
+      t.ads+=t.adsml;
+      t.lucroLiquido-=t.adsml;
+      t.lucroOperacional-=t.adsml;
+    }
     t.margem=t.receitaBruta?t.lucroLiquido/t.receitaBruta*100:0;
     t.ticket=t.numPedidos?t.receitaBruta/t.numPedidos:0;
     t.roi=t.ads?(t.lucroOperacional/t.ads):0; // retorno operacional sobre investimento em ads
@@ -3480,7 +3542,7 @@ const Dashboard = {
       {key:'ticket',l:'Ticket Médio',i:'fa-receipt',v:U.brl(t.ticket)},
       {key:'descontoMedio',l:'Desconto médio',i:'fa-tag',v:U.pct(t.descontoMedio),sub:'tabela → venda'},
       {key:'roi',l:'ROI ADS',i:'fa-chart-line',v:t.ads?(t.roi.toFixed(2)+'x'):'—',sub:t.ads?'lucro op. / ADS':'sem ADS'},
-      {key:'ads',l:'Gasto com ADS',i:'fa-bullhorn',v:U.brl(t.ads)},
+      {key:'ads',l:'Gasto com ADS',i:'fa-bullhorn',v:U.brl(t.ads),sub:(t.adsml>0?'incl. ML Ads: '+U.brl(t.adsml):'')},
       {key:'imposto',l:'Total de Impostos',i:'fa-file-invoice-dollar',v:U.brl(t.imposto)},
       {key:'frete',l:'Total de Fretes',i:'fa-truck',v:U.brl(t.frete)},
       {key:'taxas',l:'Total de Taxas',i:'fa-store',v:U.brl(t.taxas)}
@@ -3662,6 +3724,7 @@ const DRE = {
     const rb=t.receitaBruta||0;
     const pc=v=>rb?v/rb*100:0;
     const cm1=rb-t.custoERP;
+    const adsVenda=t.ads-(t.adsml||0); // ADS rateado por venda (importação geral)
     const cm2=t.lucroLiquido+t.ads;
     const cm3=t.lucroLiquido;
     const lineRef=(label,val,obs)=>`<tr class="dre-ref"><td>${label} <span class="cm-desc">${obs||''}</span></td><td class="muted">${U.brl(val)}</td></tr>`;
@@ -3676,7 +3739,9 @@ const DRE = {
       ${line('(−) Outras deduções ML',-t.outras,true,'neg')}
       ${line('(−) Impostos',-t.imposto,true,'neg')}
       ${camada('CM2 · Antes do tráfego pago',cm2,'o que sobra sem contar anúncios')}
-      ${line('(−) ADS (custo do período)',-t.ads,true,'neg')}
+      ${adsVenda>0?line('(−) ADS por venda (importação geral)',-adsVenda,true,'neg'):''}
+      ${(t.adsml||0)>0?line('(−) Mercado Ads (relatório importado)',-(t.adsml||0),true,'neg'):''}
+      ${adsVenda<=0&&!(t.adsml>0)?line('(−) ADS (custo do período)',-t.ads,true,'neg'):''}
       ${camada('CM3 · Margem de contribuição',cm3,'o que sobra para pagar a estrutura')}`;
     if(fixo>0){
       const res=t.lucroLiquido-fixo;
@@ -6435,40 +6500,45 @@ const MercadoAds = {
   render(){
     const el=document.getElementById('view-mads-body'); if(!el) return;
     const a=this.data();
-    const inv=a?U.brl(a.total.invest):'';
-    const importBar=`<div class="panel"><div class="panel-head"><h3><i class="fa-solid fa-bullhorn"></i> Relatório de Mercado Ads</h3>
-      <label class="primary-btn sm" style="cursor:pointer;margin:0"><i class="fa-solid fa-upload"></i> Importar relatório de Ads<input type="file" id="mads-input" accept=".xlsx,.xls" style="display:none"></label>
-      <label class="ghost-btn sm" style="cursor:pointer;margin:0" title="Importe o arquivo de anúncios do ML (com MLB e SKU) para cruzamento preciso">
-        <i class="fa-solid fa-link"></i> Mapa MLB→SKU
-        <input type="file" accept=".xlsx" style="display:none" onchange="MercadoAds._importarAnuncios(this.files[0])">
-      </label></div>
-      <p class="muted">Importe o <b>"Relatório de anúncios"</b> do Mercado Ads (por anúncio). ${a?`Período: <b>${a.de} → ${a.ate}</b> · ${a.total.n} anúncios · investimento <b>${inv}</b>.`:'Ainda sem dados de Ads importados.'}</p></div>`;
-    if(!a){ el.innerHTML=importBar+`<div class="panel"><p class="muted">Assim que importar o relatório, esta aba cruza com suas vendas e custos e mostra, por produto: classificação (escalar / manter / reduzir / pausar), ROAS, ACOS, lucro real e sugestão de orçamento.</p></div>`; this._wireImport(el); return; }
+    // --- Barra de importação compacta (sempre visível no topo) ---
+    const topBar=`<div class=”mads-topbar”>
+      <i class=”fa-solid fa-bullhorn” style=”color:var(--brand);font-size:16px;flex-shrink:0”></i>
+      <div class=”mads-topbar-info”>
+        <strong>Mercado Ads</strong>
+        ${a?`<span>${a.de} → ${a.ate} · ${a.total.n} anúncios · <b>R$ ${U.parseNum(a.total.invest).toFixed(2).replace('.',',')}</b> investidos</span>`:'<span class=”muted”>Nenhum relatório importado ainda</span>'}
+      </div>
+      <div class=”mads-topbar-actions”>
+        <label class=”primary-btn sm” style=”cursor:pointer”><i class=”fa-solid fa-upload”></i> Importar Ads<input type=”file” id=”mads-input” accept=”.xlsx,.xls” style=”display:none”></label>
+        <label class=”ghost-btn sm” style=”cursor:pointer” title=”Arquivo de anúncios ML com MLB e SKU — melhora o cruzamento por produto”><i class=”fa-solid fa-link”></i> Mapa MLB→SKU<input type=”file” accept=”.xlsx” style=”display:none” onchange=”MercadoAds._importarAnuncios(this.files[0])”></label>
+      </div>
+    </div>`;
+    if(!a){
+      el.innerHTML=topBar+`<div class=”mads-empty”><i class=”fa-solid fa-chart-bar”></i>Importe o <b>”Relatório de anúncios”</b> do Mercado Ads (por anúncio, não por campanha).<br><small class=”muted”>Esta aba cruza com suas vendas e mostra: ROAS, ACOS, lucro real e ação recomendada por produto.</small></div>`;
+      this._wireImport(el); return;
+    }
     const ps=this.products(), t=this.totals();
-    const kpis=`<div class="kpi-grid">
-      ${this._kpi('Investimento Ads','fa-coins',U.brl(t.invest),'','','invest')}
-      ${this._kpi('Receita por Ads','fa-cart-shopping',U.brl(t.adsRev),'','','adsRev')}
-      ${this._kpi('ROAS médio','fa-arrow-trend-up',(t.roas||0).toFixed(2)+'x','','','roas')}
-      ${this._kpi('ACOS médio','fa-percent',U.pct(t.acos),'','','acos')}
-      ${this._kpi('TACOS','fa-chart-pie',U.pct(t.tacos),'','','tacos')}
-      ${this._kpi('Lucro real (período)','fa-sack-dollar',U.brl(t.lucroReal),'após custo, imposto e ads',t.lucroReal>=0?'good':'bad','lucro')}
-    </div>
-    <div class="mads-ai-bar"><button id="mads-analise" class="primary-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Análise inteligente da campanha</button><span class="muted">Toque em qualquer indicador para entender o que significa, ou num produto para ver o porquê da ação.</span></div>`;
+    // --- KPIs compactos em linha ---
+    const mk=(l,v,sub,cls,metric)=>`<div class=”mads-kpi-mini${metric?' kpi-click':''}”${metric?` data-metric=”${metric}”`:''}><label>${l}</label><b class=”${cls||''}”>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+    const kpiRow=`<div class=”mads-kpi-row”>
+      ${mk('Investido',U.brl(t.invest),'período','')}
+      ${mk('Receita por Ads',U.brl(t.adsRev),'','','adsRev')}
+      ${mk('ROAS',( t.roas||0).toFixed(2)+'x','receita/invest','','roas')}
+      ${mk('ACOS',U.pct(t.acos),'custo/receita',t.acos>20?'neg':t.acos>10?'warn-t':'pos','acos')}
+      ${mk('TACOS',U.pct(t.tacos),'sobre fat. total','','tacos')}
+      ${mk('Lucro real',U.brl(t.lucroReal),'ads + custo + imp.',t.lucroReal>=0?'pos':'neg','lucro')}
+    </div>`;
+    // --- Barra de ação ---
+    const actionBar=`<div class=”mads-action-bar”>
+      <button id=”mads-analise” class=”primary-btn sm”><i class=”fa-solid fa-wand-magic-sparkles”></i> Análise inteligente</button>
+      <span class=”muted” style=”font-size:12px”>Clique num KPI ou produto para detalhes</span>
+    </div>`;
+    // --- Filtros + chips ---
     const _fc=(this._f||{}).classe||'';
     const _mg=parseFloat(localStorage.getItem('gbk-mads-mingasto')||'1')||0;
-    const psVis=ps.filter(p=> _mg<=0 ? true : (p.invest||0)>=_mg);
+    const psVis=ps.filter(p=>_mg<=0?true:(p.invest||0)>=_mg);
     const _cc={}; psVis.forEach(p=>_cc[p.classe]=(_cc[p.classe]||0)+1);
     const _oculto=ps.length-psVis.length;
-    const chips=Object.keys(MADS_CLASS).map(k=>`<span class="mads-chip mads-chip-click ${MADS_CLASS[k].cls}${_fc===k?' mads-chip-on':''}" data-classe="${k}" title="Clique para ver só estes anúncios">${k}: <b>${_cc[k]||0}</b></span>`).join('');
-    const meta=State.config.margemAlvo||20;
-    const rules=`<div class="panel"><details><summary>Como a classificação é calculada (clique para ver)</summary>
-      <ul class="mads-rules">
-        <li><b>Pausar imediatamente</b> — margem real negativa (prejuízo após custo, imposto e ads).</li>
-        <li><b>Reduzir investimento</b> — ACOS acima do ponto de equilíbrio (maior que a margem do produto antes dos ads).</li>
-        <li><b>Escalar agressivamente</b> — margem real ≥ sua meta (${U.pct(meta)}) e ao menos 3 vendas.</li>
-        <li><b>Escalar moderadamente</b> — margem real ≥ 60% da meta.</li>
-        <li><b>Manter investimento</b> — demais casos.</li>
-      </ul><p class="muted">Os cortes usam sua margem-alvo (Config). É só pedir se quiser ajustar.</p></details></div>`;
+    const chips2=Object.keys(MADS_CLASS).map(k=>`<span class=”mads-chip2 ${MADS_CLASS[k].cls}${_fc===k?' mads-chip-on':''}” data-classe=”${k}”>${k} <b>${_cc[k]||0}</b></span>`).join('');
     const f=this._f||{q:'',classe:'',marca:''};
     const marcas=[...new Set(ps.map(p=>p.marca).filter(Boolean))].sort((x,y)=>(''+x).localeCompare(y,'pt-BR'));
     let list=psVis.slice();
@@ -6476,59 +6546,79 @@ const MercadoAds = {
     if(f.classe) list=list.filter(p=>p.classe===f.classe);
     if(f.marca) list=list.filter(p=>p.marca===f.marca);
     list.sort((x,y)=>y.lucroReal-x.lucroReal);
-    const per=40, totalN=list.length, pages=Math.max(1,Math.ceil(totalN/per));
+    const per=50, totalN=list.length, pages=Math.max(1,Math.ceil(totalN/per));
     if(this._page>pages) this._page=1; const pg=this._page;
     const pageItems=list.slice((pg-1)*per,pg*per);
     const rowsHtml=pageItems.map(p=>{
       const c=MADS_CLASS[p.classe]||{};
-      return `<tr class="mads-row" data-key="${U.norm(p.titulo)}">
-        <td class="col-prod" data-label="Produto">${p.titulo}${p.mlb?`<br><small class="muted">${p.mlb}</small>`:''}</td>
-        <td class="small" data-label="Marca">${p.marca||'—'}</td>
-        <td class="num" data-label="Vendas">${p.qtd}</td>
-        <td class="num" data-label="Receita">${U.brl(p.receitaBruta)}</td>
-        <td class="num ${p.margemReal>=0?'pos':'neg'}" data-label="Margem real">${U.pct(p.margemReal)}</td>
-        <td class="num" data-label="Invest. Ads">${p.invest>0?U.brl(p.invest):'—'}</td>
-        <td class="num" data-label="ROAS">${p.invest>0?p.roas.toFixed(2)+'x':'—'}</td>
-        <td class="num" data-label="ACOS">${p.invest>0?U.pct(p.acos):'—'}</td>
-        <td class="num ${p.lucroReal>=0?'pos':'neg'}" data-label="Lucro real">${U.brl(p.lucroReal)}</td>
-        <td data-label="Ação"><span class="mads-tag ${c.cls}">${p.classe}</span></td>
-        <td class="num" data-label="Sugestão">${p.budgetDia>0?U.brl(p.budgetDia)+'/dia':'—'}</td></tr>`;
+      return `<tr class=”mads-row” data-key=”${U.norm(p.titulo)}”>
+        <td class=”col-prod”>${p.titulo}${p.mlb?`<br><small class=”muted”>${p.mlb}</small>`:''}</td>
+        <td class=”small”>${p.marca||'—'}</td>
+        <td class=”num”>${p.qtd}</td>
+        <td class=”num”>${U.brl(p.receitaBruta)}</td>
+        <td class=”num ${p.margemReal>=0?'pos':'neg'}”>${U.pct(p.margemReal)}</td>
+        <td class=”num”>${p.invest>0?U.brl(p.invest):'—'}</td>
+        <td class=”num”>${p.invest>0?p.roas.toFixed(2)+'x':'—'}</td>
+        <td class=”num”>${p.invest>0?U.pct(p.acos):'—'}</td>
+        <td class=”num ${p.lucroReal>=0?'pos':'neg'}”>${U.brl(p.lucroReal)}</td>
+        <td><span class=”mads-tag ${c.cls}”>${p.classe}</span></td>
+        <td class=”num”>${p.budgetDia>0?U.brl(p.budgetDia)+'/dia':'—'}</td></tr>`;
     }).join('');
-    const cardsHtml=pageItems.map(p=>this._cardHtml(p)).join('')||'<p class="muted">Nenhum produto no filtro.</p>';
-    const viewMode=localStorage.getItem('gbk-mads-view')||'cards';
-    const tablePanel=`<div class="panel">
-      <div class="panel-head"><h3><i class="fa-solid fa-list-check"></i> Produtos · classificação e ação</h3><button id="mads-view-toggle" class="ghost-btn sm"><i class="fa-solid ${viewMode==='cards'?'fa-table-list':'fa-grip'}"></i> ${viewMode==='cards'?'Ver tabela':'Ver cards'}</button></div>
-      <div class="mads-chips">${chips}</div>
-      <div class="pricing-toolbar">
-        <input type="text" id="mads-q" class="pricing-search" placeholder="Buscar produto, SKU ou MLB…" value="${(f.q||'').replace(/"/g,'&quot;')}">
-        <select id="mads-classe" class="pricing-brand"><option value="">Todas as ações</option>${Object.keys(MADS_CLASS).map(k=>`<option value="${k}"${f.classe===k?' selected':''}>${k}</option>`).join('')}</select>
-        <select id="mads-marca" class="pricing-brand"><option value="">Todas as marcas</option>${marcas.map(m=>`<option value="${m}"${f.marca===m?' selected':''}>${m}</option>`).join('')}</select>
-        <select id="mads-mingasto" class="pricing-brand" title="Ignora anúncios com gasto abaixo do valor (limpa o ruído)">${[0,1,5,10,20].map(v=>`<option value="${v}"${_mg===v?' selected':''}>${v===0?'Mostrar tudo':'Gasto ≥ R$ '+v}</option>`).join('')}</select>
-      </div>
-      ${_oculto>0?`<p class="muted mads-oculto"><i class="fa-solid fa-filter"></i> ${_oculto} anúncio(s) de gasto baixo (abaixo de R$ ${_mg}) ocultados para focar no que importa. Escolha “Mostrar tudo” para vê-los.</p>`:''}
-      ${viewMode==='cards'?`<div class="mads-cards">${cardsHtml}</div>`:`<div class="table-wrap"><table class="simple-table mads-tbl">
-        <tr><th>Produto</th><th>Marca</th><th class="num">Vendas</th><th class="num">Receita</th><th class="num">Margem real</th><th class="num">Invest. Ads</th><th class="num">ROAS</th><th class="num">ACOS</th><th class="num">Lucro real</th><th>Ação</th><th class="num">Sugestão</th></tr>
-        ${rowsHtml||'<tr><td colspan="11" class="muted">Nenhum produto no filtro.</td></tr>'}
-      </table></div>`}
-      <div id="mads-pager" class="pager"></div></div>`;
-    const rk=(arr,fmt)=>arr.map((p,i)=>`<div class="rank-row"><div class="rank-pos">${i+1}</div><div class="rank-name">${p.titulo}</div><div class="rank-val">${fmt(p)}</div></div>`).join('');
+    // --- Rankings (grid 2×2 compacto) ---
+    const rk=(arr,fmt)=>arr.map((p,i)=>`<div class=”rank-row”><div class=”rank-pos”>${i+1}</div><div class=”rank-name”>${p.titulo}</div><div class=”rank-val”>${fmt(p)}</div></div>`).join('');
     const byLucro=[...ps].sort((x,y)=>y.lucroReal-x.lucroReal).slice(0,5);
     const byPrej=[...ps].filter(p=>p.lucroReal<0).sort((x,y)=>x.lucroReal-y.lucroReal).slice(0,5);
     const byRoas=[...ps].filter(p=>p.invest>0).sort((x,y)=>y.roas-x.roas).slice(0,5);
     const byGasto=[...ps].filter(p=>p.invest>0).sort((x,y)=>y.invest-x.invest).slice(0,5);
-    const rankPanel=`<div class="grid-2">
-      <div class="panel"><div class="panel-head"><h3>🏆 Top lucro real</h3></div><div class="rank-list">${rk(byLucro,p=>U.brl(p.lucroReal))||'—'}</div></div>
-      <div class="panel"><div class="panel-head"><h3>🚨 Maiores prejuízos</h3></div><div class="rank-list">${rk(byPrej,p=>U.brl(p.lucroReal))||'<p class="muted">Nenhum produto no prejuízo.</p>'}</div></div></div>
-      <div class="grid-2">
-      <div class="panel"><div class="panel-head"><h3>🔥 Maior ROAS</h3></div><div class="rank-list">${rk(byRoas,p=>p.roas.toFixed(2)+'x')||'—'}</div></div>
-      <div class="panel"><div class="panel-head"><h3>💸 Maior gasto em Ads</h3></div><div class="rank-list">${rk(byGasto,p=>U.brl(p.invest))||'—'}</div></div></div>`;
+    // --- Regras (collapsible) ---
+    const meta=State.config.margemAlvo||20;
+    const rulesHtml=`<details style=”margin-bottom:8px;font-size:12.5px”><summary style=”cursor:pointer;color:var(--txt-3);padding:4px 0”>📋 Como a classificação é calculada</summary>
+      <ul style=”margin:6px 0 0 16px;line-height:1.75;color:var(--txt-2)”>
+        <li><b>Pausar imediatamente</b> — margem real negativa</li>
+        <li><b>Reduzir investimento</b> — ACOS acima da margem antes do ads</li>
+        <li><b>Escalar agressivamente</b> — margem ≥ meta (${U.pct(meta)}) e ≥ 3 vendas</li>
+        <li><b>Escalar moderadamente</b> — margem ≥ 60% da meta</li>
+        <li><b>Manter investimento</b> — demais</li>
+      </ul></details>`;
+    // --- Simulador compacto ---
     const sim=this._sim||{budget:Math.max(1,Math.round(t.budgetDia))};
-    const simPanel=`<div class="panel"><div class="panel-head"><h3><i class="fa-solid fa-sliders"></i> Simulador de orçamento</h3></div>
-      <p class="muted">Projeção para 30 dias usando o ROAS médio (${(t.roas||0).toFixed(2)}x) e a margem real atual.</p>
-      <label class="cx-estoque">Orçamento diário total de Ads (R$)<input type="number" id="mads-sim" value="${sim.budget}" step="1"></label>
-      <div id="mads-sim-out" class="mads-sim-out">${this._simOut(sim.budget,t)}</div>
-      <p class="muted" style="margin-top:8px">Soma das sugestões por produto: <b>${U.brl(t.budgetDia)}/dia</b>.</p></div>`;
-    el.innerHTML=importBar+kpis+rules+this._resumoExec(psVis)+tablePanel+this._renderOport()+rankPanel+this._renderGlossario()+simPanel;
+    el.innerHTML=topBar+kpiRow+actionBar+this._resumoExec(psVis)+
+    `<div class=”panel”>
+      <div class=”panel-head”><h3><i class=”fa-solid fa-list-check”></i> Produtos por anúncio</h3>
+        <div style=”display:flex;gap:6px;align-items:center”>
+          <select id=”mads-mingasto” class=”pricing-brand” style=”font-size:11.5px;padding:3px 7px” title=”Ocultar anúncios de gasto muito baixo”>${[0,1,5,10,20].map(v=>`<option value=”${v}”${_mg===v?' selected':''}>${v===0?'Todos':'≥ R$ '+v}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class=”mads-filter-row”>
+        <input type=”text” id=”mads-q” placeholder=”Buscar produto, SKU ou MLB…” value=”${(f.q||'').replace(/”/g,'&quot;')}”>
+        <select id=”mads-classe”><option value=””>Todas as ações</option>${Object.keys(MADS_CLASS).map(k=>`<option value=”${k}”${f.classe===k?' selected':''}>${k}</option>`).join('')}</select>
+        <select id=”mads-marca”><option value=””>Todas as marcas</option>${marcas.map(m=>`<option value=”${m}”${f.marca===m?' selected':''}>${m}</option>`).join('')}</select>
+      </div>
+      <div class=”mads-chips2”>${chips2}</div>
+      ${_oculto>0?`<p class=”muted” style=”font-size:11.5px;margin:4px 0”><i class=”fa-solid fa-filter”></i> ${_oculto} anúncio(s) com gasto &lt; R$ ${_mg} ocultos. Mude o filtro acima para ver.</p>`:''}
+      <div class=”table-wrap” style=”margin-top:8px”><table class=”simple-table mads-tbl”>
+        <tr><th>Produto</th><th>Marca</th><th class=”num”>Vend.</th><th class=”num”>Receita</th><th class=”num”>Margem</th><th class=”num”>Ads</th><th class=”num”>ROAS</th><th class=”num”>ACOS</th><th class=”num”>Lucro real</th><th>Ação</th><th class=”num”>Sugestão/dia</th></tr>
+        ${rowsHtml||'<tr><td colspan=”11” class=”muted” style=”text-align:center;padding:16px”>Nenhum produto no filtro.</td></tr>'}
+      </table></div>
+      <div id=”mads-pager” class=”pager”></div>
+      ${rulesHtml}
+    </div>
+    <div class=”grid-2”>
+      <div class=”panel”><div class=”panel-head”><h3>🏆 Top lucro</h3></div><div class=”rank-list”>${rk(byLucro,p=>U.brl(p.lucroReal))||'—'}</div></div>
+      <div class=”panel”><div class=”panel-head”><h3>🚨 Prejuízos</h3></div><div class=”rank-list”>${rk(byPrej,p=>U.brl(p.lucroReal))||'<p class=”muted”>Nenhum no prejuízo ✓</p>'}</div></div>
+    </div>
+    <div class=”grid-2”>
+      <div class=”panel”><div class=”panel-head”><h3>🔥 Maior ROAS</h3></div><div class=”rank-list”>${rk(byRoas,p=>p.roas.toFixed(2)+'x')||'—'}</div></div>
+      <div class=”panel”><div class=”panel-head”><h3>💸 Maior gasto</h3></div><div class=”rank-list”>${rk(byGasto,p=>U.brl(p.invest))||'—'}</div></div>
+    </div>
+    ${this._renderOport()}
+    <div class=”panel”><div class=”panel-head”><h3><i class=”fa-solid fa-sliders”></i> Simulador</h3><span class=”muted” style=”font-size:12px”>ROAS médio: ${(t.roas||0).toFixed(2)}x · Sugestão: ${U.brl(t.budgetDia)}/dia</span></div>
+      <div style=”display:flex;align-items:center;gap:10px;flex-wrap:wrap”>
+        <label style=”font-size:12.5px;color:var(--txt-2)”>Orçamento diário (R$)<br><input type=”number” id=”mads-sim” value=”${sim.budget}” step=”1” style=”width:120px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--txt-1);font-size:14px;margin-top:4px”></label>
+        <div id=”mads-sim-out” class=”mads-sim-out” style=”flex:1”>${this._simOut(sim.budget,t)}</div>
+      </div>
+    </div>
+    ${this._renderGlossario()}`;
     this._wire(el);
   },
   _wire(el){
@@ -6536,12 +6626,11 @@ const MercadoAds = {
     const reF=(patch)=>{ this._f=Object.assign({q:'',classe:'',marca:''},this._f,patch); this._page=1; this.render(); };
     const q=el.querySelector('#mads-q'); if(q) q.oninput=()=>{ this._f=Object.assign({q:'',classe:'',marca:''},this._f,{q:q.value}); this._page=1; this.render(); const n=document.getElementById('mads-q'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } };
     const cl=el.querySelector('#mads-classe'); if(cl) cl.onchange=()=>reF({classe:cl.value});
-    const vt=el.querySelector('#mads-view-toggle'); if(vt) vt.onclick=()=>{ const cur=localStorage.getItem('gbk-mads-view')||'cards'; localStorage.setItem('gbk-mads-view',cur==='cards'?'table':'cards'); this.render(); };
     const mg=el.querySelector('#mads-mingasto'); if(mg) mg.onchange=()=>{ localStorage.setItem('gbk-mads-mingasto',mg.value); this._page=1; this.render(); };
-    el.querySelectorAll('.mads-chip-click').forEach(ch=>ch.onclick=()=>{ const k=ch.dataset.classe; const cur=(this._f||{}).classe||''; reF({classe:cur===k?'':k}); });
+    el.querySelectorAll('.mads-chip2').forEach(ch=>ch.onclick=()=>{ const k=ch.dataset.classe; const cur=(this._f||{}).classe||''; reF({classe:cur===k?'':k}); });
     const mc=el.querySelector('#mads-marca'); if(mc) mc.onchange=()=>reF({marca:mc.value});
     const sm=el.querySelector('#mads-sim'); if(sm) sm.oninput=()=>{ this._sim={budget:U.parseNum(sm.value)}; const o=document.getElementById('mads-sim-out'); if(o) o.innerHTML=this._simOut(U.parseNum(sm.value),this.totals()); };
-    el.querySelectorAll('.kpi-click').forEach(k=>k.onclick=()=>this._showKpi(k.dataset.metric));
+    el.querySelectorAll('.mads-kpi-mini.kpi-click').forEach(k=>k.onclick=()=>this._showKpi(k.dataset.metric));
     el.querySelectorAll('.mads-row').forEach(r=>r.onclick=()=>this._showProduct(r.dataset.key));
     const ab=el.querySelector('#mads-analise'); if(ab) ab.onclick=()=>this._showAnalise();
     this._renderPager();
@@ -6552,14 +6641,14 @@ const MercadoAds = {
     if(f.q){ const q=f.q.toLowerCase(); list=list.filter(p=>(p.titulo+' '+p.sku+' '+(p.mlb||'')).toLowerCase().includes(q)); }
     if(f.classe) list=list.filter(p=>p.classe===f.classe);
     if(f.marca) list=list.filter(p=>p.marca===f.marca);
-    const per=40, totalN=list.length, pages=Math.max(1,Math.ceil(totalN/per)), pg=this._page;
-    if(totalN<=per){ elp.innerHTML=`<span class="pager-info">${totalN} produto(s)</span>`; return; }
-    const btn=(n,l,d,a)=>`<button class="pager-btn${a?' active':''}" ${d?'disabled':''} data-pg="${n}">${l}</button>`;
+    const per=50, totalN=list.length, pages=Math.max(1,Math.ceil(totalN/per)), pg=this._page;
+    if(totalN<=per){ elp.innerHTML=`<span class=”pager-info”>${totalN} produto(s)</span>`; return; }
+    const btn=(n,l,d,a)=>`<button class=”pager-btn${a?' active':''}” ${d?'disabled':''} data-pg=”${n}”>${l}</button>`;
     let nums=''; const from=Math.max(1,pg-2),to=Math.min(pages,pg+2);
-    if(from>1){ nums+=btn(1,'1',false,false); if(from>2) nums+='<span class="pager-dots">…</span>'; }
+    if(from>1){ nums+=btn(1,'1',false,false); if(from>2) nums+='<span class=”pager-dots”>…</span>'; }
     for(let i=from;i<=to;i++) nums+=btn(i,i,false,i===pg);
-    if(to<pages){ if(to<pages-1) nums+='<span class="pager-dots">…</span>'; nums+=btn(pages,pages,false,false); }
-    elp.innerHTML=`<div class="pager-row">${btn(pg-1,'‹ Anterior',pg<=1,false)}${nums}${btn(pg+1,'Próxima ›',pg>=pages,false)}</div><span class="pager-info">Página ${pg} de ${pages} · ${totalN} produtos</span>`;
+    if(to<pages){ if(to<pages-1) nums+='<span class=”pager-dots”>…</span>'; nums+=btn(pages,pages,false,false); }
+    elp.innerHTML=`<div class=”pager-row”>${btn(pg-1,'‹',pg<=1,false)}${nums}${btn(pg+1,'›',pg>=pages,false)}</div><span class=”pager-info”>${pg}/${pages} · ${totalN} produtos</span>`;
     elp.querySelectorAll('button[data-pg]').forEach(b=>b.onclick=()=>{ this._page=+b.dataset.pg; this.render(); });
   },
 };
