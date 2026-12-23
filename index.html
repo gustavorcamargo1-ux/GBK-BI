@@ -2209,7 +2209,7 @@ const revisar = v.liquidoManual==null && v.liquido>0 && Math.abs(v.liquido - liq
 return {
 ...v,
 loja:v.loja||'Principal',
-categoria:e?e.categoria:'', marca:e?e.marca:'', fornecedor:e?e.fornecedor:'',
+categoria:e?e.categoria:'', marca:(e&&e.marca)||((State.prodmeta&&State.prodmeta[''+v.sku]&&State.prodmeta[''+v.sku].marca)||''), fornecedor:e?e.fornecedor:'',
 custoUnit:e?e.custo:null, temCusto:!!e, precoTabela, descontoPct,
 descontoReal:(precoTabela>v.valorBruto ? (precoTabela-v.valorBruto)*v.qtd : desc),
 receitaBruta, taxas, frete, descontos:desc, outras,
@@ -3087,25 +3087,51 @@ render(){
 const rows=State.filtered;
 // agregação por SKU
 const sku={};
-rows.forEach(r=>{ const k=r.sku||r.produto; (sku[k]=sku[k]||{nome:r.produto||k,lucro:0,rb:0,margem:0,n:0});
-const o=sku[k]; o.lucro+=r.lucroLiquido; o.rb+=r.receitaBruta; o.n++; });
+rows.forEach(r=>{ const k=r.sku||r.produto; (sku[k]=sku[k]||{nome:r.produto||k,lucro:0,rb:0,margem:0,n:0,qtd:0,semCusto:false});
+const o=sku[k]; o.lucro+=r.lucroLiquido||0; o.rb+=r.receitaBruta||0; o.n++; o.qtd+=(r.qtd||0);
+if(!r.temCusto||!(r.custoUnit>0)) o.semCusto=true; });
 Object.values(sku).forEach(o=>o.margem=o.rb?o.lucro/o.rb*100:0);
 const arr=Object.values(sku);
+const nSemCusto=arr.filter(o=>o.semCusto).length;
+const MIN_UN=3;
+// valor exibido nas listas de produtos: o dado principal + volume e margem para conferência
+const pv=(o,main)=>`${main}<small class="muted" style="display:block;font-weight:400">${o.qtd} un · fat. ${U.brl(o.rb)}${main.includes('%')?'':' · margem '+U.pct(o.margem)}</small>`;
+const nm=o=>o.nome+(o.semCusto?' <span title="Produto sem custo cadastrado: lucro e margem estão superestimados" style="color:var(--amber);font-size:11px">⚠ sem custo</span>':'');
 
-const aggBy=key=>{ const m={}; rows.forEach(r=>{ const k=r[key]||'(sem '+key+')'; m[k]=(m[k]||0)+r.lucroLiquido; });
-return Object.entries(m).sort((a,b)=>b[1]-a[1]); };
+const grp=(key,label,lim)=>{
+const m={}; const get=typeof key==='function'?key:(r=>r[key]);
+rows.forEach(r=>{
+const raw=(''+(get(r)||'')).replace(/\s+/g,' ').trim(); const sem=!raw;
+const k=sem?'':raw.toLowerCase();
+const o=m[k]||(m[k]={lucro:0,rb:0,n:0,nomes:{},sem});
+o.lucro+=r.lucroLiquido||0; o.rb+=r.receitaBruta||0; o.n++;
+if(!sem) o.nomes[raw]=(o.nomes[raw]||0)+1;
+});
+const fmt=o=>`${U.brl(o.lucro)}<small class="muted" style="display:block;font-weight:400">fat. ${U.brl(o.rb)} · margem ${U.pct(o.rb?o.lucro/o.rb*100:0)}</small>`;
+const itens=Object.values(m).filter(o=>!o.sem).sort((a,b)=>b.lucro-a.lucro)
+.map(o=>[Object.entries(o.nomes).sort((a,b)=>b[1]-a[1])[0][0],fmt(o)]);
+const out=lim?itens.slice(0,lim):itens;
+if(m['']) out.push([`(sem ${label}) · ${m[''].n} venda(s)`,fmt(m[''])]);
+return out;
+};
 
+const comCusto=arr.filter(o=>o.rb>0&&!o.semCusto&&o.qtd>=MIN_UN);
+const prej=[...arr].filter(o=>o.lucro<0).sort((a,b)=>a.lucro-b.lucro);
+const perdaTot=prej.reduce((s,o)=>s+o.lucro,0);
+const prejLista=prej.slice(0,20).map(o=>[nm(o),pv(o,U.brl(o.lucro))]);
+if(prej.length>20) prejLista.push([`+ ${prej.length-20} outros produtos`,`<span class="neg">${U.brl(prej.slice(20).reduce((s,o)=>s+o.lucro,0))}</span>`]);
 const blocks=[
-{t:'Top 20 produtos mais lucrativos',i:'fa-trophy',d:[...arr].sort((a,b)=>b.lucro-a.lucro).slice(0,20).map(o=>[o.nome,U.brl(o.lucro)])},
-{t:'Top 20 maiores margens',i:'fa-arrow-up',d:[...arr].filter(o=>o.rb>0).sort((a,b)=>b.margem-a.margem).slice(0,20).map(o=>[o.nome,U.pct(o.margem)])},
-{t:'Top 20 menores margens',i:'fa-arrow-down',d:[...arr].filter(o=>o.rb>0).sort((a,b)=>a.margem-b.margem).slice(0,20).map(o=>[o.nome,U.pct(o.margem)])},
-{t:'Produtos com prejuízo',i:'fa-circle-exclamation',d:[...arr].filter(o=>o.lucro<0).sort((a,b)=>a.lucro-b.lucro).map(o=>[o.nome,U.brl(o.lucro)])},
-{t:'Top categorias',i:'fa-tags',d:aggBy('categoria').slice(0,15).map(([k,v])=>[k,U.brl(v)])},
-{t:'Lucro por loja / conta',i:'fa-shop',d:aggBy('loja').map(([k,v])=>[k,U.brl(v)])},
-{t:'Top marcas',i:'fa-bookmark',d:aggBy('marca').slice(0,15).map(([k,v])=>[k,U.brl(v)])},
-{t:'Top fornecedores',i:'fa-truck-field',d:aggBy('fornecedor').slice(0,15).map(([k,v])=>[k,U.brl(v)])}
+{t:'Top 20 produtos mais lucrativos',i:'fa-trophy',d:[...arr].sort((a,b)=>b.lucro-a.lucro).slice(0,20).map(o=>[nm(o),pv(o,U.brl(o.lucro))])},
+{t:`Top 20 maiores margens (mín. ${MIN_UN} un., só com custo)`,i:'fa-arrow-up',d:[...comCusto].sort((a,b)=>b.margem-a.margem).slice(0,20).map(o=>[o.nome,pv(o,U.pct(o.margem))])},
+{t:`Top 20 menores margens (mín. ${MIN_UN} un., só com custo)`,i:'fa-arrow-down',d:[...comCusto].sort((a,b)=>a.margem-b.margem).slice(0,20).map(o=>[o.nome,pv(o,U.pct(o.margem))])},
+{t:`Produtos com prejuízo (${prej.length}${prej.length?' · '+U.brl(perdaTot):''})`,i:'fa-circle-exclamation',d:prejLista},
+{t:'Top categorias',i:'fa-tags',d:grp('categoria','categoria',15)},
+{t:'Lucro por plataforma / loja',i:'fa-shop',d:grp(r=>`${r.marketplace||'—'} · ${(r.loja||'Principal')==='Principal'?'GBK':r.loja}`,'loja')},
+{t:'Top marcas (por lucro)',i:'fa-bookmark',d:grp('marca','marca',15)},
+{t:'Top fornecedores',i:'fa-truck-field',d:grp('fornecedor','fornecedor',15)}
 ];
-document.getElementById('rankings-grid').innerHTML=blocks.map(b=>`
+const aviso=nSemCusto?`<div class="panel" style="grid-column:1/-1;border-color:var(--amber)"><p style="margin:0;font-size:12.5px"><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber)"></i> <b>${nSemCusto} produto(s) sem custo cadastrado</b> aparecem com lucro e margem superestimados. Eles ficam fora dos rankings de margem e levam o aviso "sem custo" nos demais. Cadastre o custo em <b>Produtos</b> ou reimporte o ERP.</p></div>`:'';
+document.getElementById('rankings-grid').innerHTML=aviso+blocks.map(b=>`
 <div class="panel">
 <div class="panel-head"><h3><i class="fa-solid ${b.i}"></i> ${b.t}</h3></div>
 <div class="rank-list">
