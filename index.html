@@ -376,6 +376,7 @@ tr:hover .cp{opacity:.75}.cp:hover{opacity:1 !important;color:var(--brand)}.cp.c
 <button class="danger-btn" data-wipe="all"><i class="fa-solid fa-bomb"></i> Apagar tudo</button>
 </div>
 <div class="btn-row">
+<button class="ghost-btn" id="wipe-bad-btn" title="Remove vendas com plataforma inválida (número no lugar do nome) ou com pedido de formato TikTok lançado em outro canal"><i class="fa-solid fa-broom"></i> Limpar registros inválidos</button>
 <span class="muted" style="align-self:center">Limpar vendas de um canal específico:</span>
 <select id="wipe-mkt-select"><option value="">Selecione o canal…</option></select>
 <button class="ghost-btn" id="wipe-mkt-btn"><i class="fa-solid fa-filter-circle-xmark"></i> Limpar canal</button>
@@ -1336,8 +1337,8 @@ avistaRatio:{ charged:'Valor bruto do pedido', list:'Valor total dos itens do pe
 'tiktok_repasse':{
 type:'vendas',
 marketplace:'TikTok Shop',
-signature:['Receita do pedido','Tarifa de comissão da plataforma','Taxa de anúncio de GMV Max'],
-signatureAlt:['Order earnings','Platform commission fee','GMV Max ad fee'],
+signature:['ID do SKU','Receita do pedido','Tarifa de comissão da plataforma'],
+signatureAlt:['Order earnings','Platform commission fee'],
 map:{
 pedido:'ID do pedido',
 data:'Data de pagamento do pedido',
@@ -1356,7 +1357,7 @@ precoLista:'Item subtotal before discounts'
 },
 composite:{
 taxa:['Tarifa de comissão da plataforma','Comissão paga aos criadores','Comissão paga às agências parceiras','Taxa de serviço do SFP','Taxa por item vendido','ICMS DIFAL','Multa de ICMS'],
-ads:['Taxa de anúncio de GMV Max','Comissão de Anúncios da loja paga aos criadores','Comissão de Anúncios da loja paga às agências parceiras']
+ads:['Taxa de anúncio de GMV Max','Taxa de otimização de vendas líquidas (NSO)','Comissão de Anúncios da loja paga aos criadores','Comissão de Anúncios da loja paga às agências parceiras']
 },
 compositeAlt:{
 taxa:['Platform commission fee','Commission paid to creators','Commission paid to affiliate partners','SFP service fee','Fee per item sold','ICMS DIFAL','ICMS penalty'],
@@ -8760,6 +8761,7 @@ document.getElementById('fixo-add').onclick=()=>Config.addFixo();
 // manutenção
 document.querySelectorAll('[data-wipe]').forEach(b=>b.onclick=()=>this.wipe(b.dataset.wipe));
 document.getElementById('wipe-mkt-btn').onclick=()=>this.wipeMarketplace(document.getElementById('wipe-mkt-select').value);
+const _wb=document.getElementById('wipe-bad-btn'); if(_wb) _wb.onclick=()=>this.wipeInvalid();
 document.getElementById('backup-btn').onclick=()=>this.backup();
 document.getElementById('restore-input').onchange=e=>{ if(e.target.files[0]) this.restore(e.target.files[0]); };
 },
@@ -8807,6 +8809,32 @@ await this.reload();
 },
 
 // apaga apenas as vendas de um marketplace específico
+async wipeInvalid(){
+if(!Cloud.isOwner()){ UI.toast('warn','Modo somente leitura','Só o dono pode excluir.'); return; }
+const all=await DB.getAll('vendas');
+const numerico=m=>/^[-+]?[\d.,]+$/.test((''+(m==null?'':m)).trim());
+const ruins=[], porMkt={};
+all.forEach(v=>{
+const m=(''+(v.marketplace==null?'':v.marketplace)).trim();
+const ped=(''+(v.pedido||'')).trim();
+// 1) plataforma vazia ou numérica (coluna errada no mapeamento)
+// 2) pedido com cara de TikTok (18 dígitos) lançado em outro canal
+const motivo = (!m||numerico(m)) ? 'plataforma inválida' : (m!=='TikTok Shop' && /^\d{18}$/.test(ped)) ? 'pedido TikTok em '+m : '';
+if(motivo){ ruins.push(v); porMkt[motivo]=(porMkt[motivo]||0)+1; }
+});
+if(!ruins.length){ UI.toast('ok','Nada inválido','Não encontrei registros com problema.'); return; }
+const resumo=Object.entries(porMkt).map(([k,n])=>`• ${n} — ${k}`).join('\n');
+if(!confirm(`Encontrei ${ruins.length} registro(s) com problema:\n\n${resumo}\n\nExcluir esses ${ruins.length}? As demais vendas não são afetadas.\nEsta ação não pode ser desfeita.`)) return;
+try{
+const chaves=ruins.map(v=>chaveVenda(v));
+for(let i=0;i<chaves.length;i+=200){
+const {error}=await Cloud.sb.from('vendas').delete().in('chave',chaves.slice(i,i+200));
+if(error) throw error;
+}
+}catch(err){ UI.toast('err','Erro ao limpar',err&&err.message||String(err)); return; }
+UI.toast('ok',`${ruins.length} registro(s) removidos`,'Agora reimporte o arquivo do TikTok.');
+await this.reload();
+},
 async wipeMarketplace(mkt){
 if(!mkt){ UI.toast('warn','Selecione um canal','Escolha o marketplace a limpar.'); return; }
 const all=await DB.getAll('vendas');
