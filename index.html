@@ -263,6 +263,8 @@ tr:hover .cp{opacity:.75}.cp:hover{opacity:1 !important;color:var(--brand)}.cp.c
 <input type="text" id="vnd-fil-busca" placeholder="nome, SKU…">
 </label>
 <span id="vnd-count" class="muted" style="margin-left:auto;font-size:12px"></span>
+<button id="vnd-del" class="ghost-btn sm" style="display:none;color:var(--red);border-color:var(--red)"><i class="fa-solid fa-trash"></i> <span id="vnd-del-lbl">Excluir</span></button>
+<button id="vnd-excl-list" class="ghost-btn sm" style="display:none" title="Pedidos excluídos que serão ignorados em novas importações"><i class="fa-solid fa-ban"></i> <span id="vnd-excl-n">0</span> ignorados</button>
 <button id="vnd-export-csv" class="ghost-btn sm"><i class="fa-solid fa-file-csv"></i> CSV</button>
 </div>
 </div>
@@ -272,6 +274,7 @@ tr:hover .cp{opacity:.75}.cp:hover{opacity:1 !important;color:var(--brand)}.cp.c
 <table class="simple-table vnd-table" id="vnd-table">
 <thead>
 <tr>
+<th style="width:28px"><input type="checkbox" id="vnd-selall" title="Selecionar todos desta página"></th>
 <th data-col="data" class="sortable">Data</th>
 <th data-col="marketplace">Plataforma</th>
 <th data-col="sku">SKU</th>
@@ -1074,6 +1077,19 @@ const {error}=await Cloud.sb.from(store).upsert(row,{onConflict}); if(error) thr
 async bulk(store,arr){
 if(!Cloud.isOwner()){ UI.toast('warn','Modo somente leitura','Só o dono pode editar.'); return; }
 if(store==='history'||store==='impostos'||!arr||!arr.length) return;
+if(store==='vendas'){
+// ignora pedidos que o usuário excluiu manualmente (ex.: pedidos não pagos)
+try{
+const cfg=await DB.get('config','excluidas'); const bl=new Set((cfg&&cfg.lista)||[]);
+if(bl.size){
+const antes=arr.length;
+arr=arr.filter(v=>!bl.has((v.marketplace||'')+'||'+(v.loja||'Principal')+'||'+(v.pedido||'')));
+const ign=antes-arr.length;
+if(ign>0) UI.toast('warn',`${ign} linha(s) ignoradas`,'Pertencem a pedidos excluídos antes.');
+if(!arr.length) return;
+}
+}catch(_){}
+}
 let rows, onConflict;
 if(store==='config'){ rows=arr.map(o=>{ const {k,...rest}=o; return {k,value:rest}; }); onConflict='k'; }
 else if(store==='mappings'){ rows=arr.map(o=>({k:'mapping:'+o.key,value:{map:o.map}})); onConflict='k'; }
@@ -2641,6 +2657,8 @@ _sort:{col:'data',dir:'desc'},
 _page:1,
 _perPage:50,
 _filtered:[],
+_sel:new Set(),
+_ok:r=>(r.marketplace||'')+'||'+(r.loja||'Principal')+'||'+(r.pedido||''),
 
 async _editLiquido(chave, liqAtual){
 const novoStr = prompt(`Líquido atual: R$ ${liqAtual.toFixed(2)}\n\nDigite o valor líquido correto (ex: 97.42):`, liqAtual.toFixed(2));
@@ -2662,6 +2680,71 @@ UI.toast('ok','Líquido salvo','Valor corrigido com sucesso');
 State.raw.vendas = await DB.getAll('vendas');
 await Compute.run();
 this.render();
+},
+
+_wireSel(slice){
+const tb=document.getElementById('vnd-tbody'); if(!tb) return;
+tb.querySelectorAll('input.vnd-ck').forEach(ck=>ck.onchange=()=>{
+const k=decodeURIComponent(ck.dataset.ok);
+// marca/desmarca todas as linhas do mesmo pedido que estão na página
+tb.querySelectorAll('input.vnd-ck').forEach(o=>{ if(decodeURIComponent(o.dataset.ok)===k){ o.checked=ck.checked; o.closest('tr').style.background=ck.checked?'rgba(229,72,77,.07)':''; } });
+if(ck.checked) this._sel.add(k); else this._sel.delete(k);
+this._updSel();
+});
+const all=document.getElementById('vnd-selall');
+if(all){
+all.checked=slice.length>0&&slice.every(r=>this._sel.has(this._ok(r)));
+all.onchange=()=>{ slice.forEach(r=>{ const k=this._ok(r); if(all.checked) this._sel.add(k); else this._sel.delete(k); }); this.render(); };
+}
+this._updSel();
+},
+_updSel(){
+const b=document.getElementById('vnd-del'), l=document.getElementById('vnd-del-lbl'); if(!b) return;
+const n=this._sel.size;
+b.style.display=n?'':'none';
+if(l) l.textContent=`Excluir ${n} pedido${n===1?'':'s'}`;
+},
+async _contaExcl(){
+try{
+const cfg=await DB.get('config','excluidas'); const n=((cfg&&cfg.lista)||[]).length;
+const b=document.getElementById('vnd-excl-list'), s=document.getElementById('vnd-excl-n');
+if(b&&s){ s.textContent=n; b.style.display=n?'':'none'; }
+}catch(_){}
+},
+async _excluirSel(){
+if(!Cloud.isOwner()){ UI.toast('warn','Modo somente leitura','Só o dono pode excluir.'); return; }
+const sel=this._sel; if(!sel.size) return;
+const all=await DB.getAll('vendas');
+const alvo=all.filter(v=>sel.has(this._ok(v)));
+if(!alvo.length){ UI.toast('warn','Nada encontrado','Os pedidos selecionados não estão mais no banco.'); return; }
+const bruto=alvo.reduce((s,v)=>s+(v.valorBruto||v.receitaBruta||0),0);
+if(!confirm(`Excluir ${sel.size} pedido(s) (${alvo.length} item/linhas)?\n\nEles também serão IGNORADOS em novas importações, para não voltarem se você importar o mesmo arquivo de novo.\n\nEsta ação não pode ser desfeita.`)) return;
+try{
+const chaves=alvo.map(v=>chaveVenda(v));
+for(let i=0;i<chaves.length;i+=200){
+const {error}=await Cloud.sb.from('vendas').delete().in('chave',chaves.slice(i,i+200));
+if(error) throw error;
+}
+// lista de pedidos ignorados em futuras importações
+const cfg=await DB.get('config','excluidas'); const lista=new Set((cfg&&cfg.lista)||[]);
+sel.forEach(k=>lista.add(k));
+await DB.put('config',{k:'excluidas',lista:[...lista]});
+}catch(err){ UI.toast('err','Erro ao excluir',err&&err.message||String(err)); return; }
+UI.toast('ok',`${sel.size} pedido(s) excluído(s)`,`${alvo.length} linhas removidas`);
+sel.clear();
+State.raw.vendas=await DB.getAll('vendas');
+await Compute.run();
+this.render();
+this._contaExcl();
+},
+async _liberarExcluidos(){
+if(!Cloud.isOwner()) return;
+const cfg=await DB.get('config','excluidas'); const n=((cfg&&cfg.lista)||[]).length;
+if(!n) return;
+if(!confirm(`${n} pedido(s) excluídos estão sendo ignorados nas importações.\n\nLiberar todos para que possam voltar a ser importados?`)) return;
+await DB.put('config',{k:'excluidas',lista:[]});
+UI.toast('ok','Lista liberada','Esses pedidos poderão ser importados novamente.');
+this._contaExcl();
 },
 
 render(){
@@ -2767,7 +2850,9 @@ const liqIcon = r.liquidoManual!=null
 ? `<span style="color:#f59e0b;cursor:pointer;font-size:0.85em;margin-right:3px" title="Valor pode estar incorreto — clique para corrigir" onclick="VendasView._editLiquido('${pedidoKey}',${liq})">⚠</span>`
 : `<span style="color:#6b7280;cursor:pointer;font-size:0.75em;margin-right:3px" title="Clique para corrigir o valor líquido" onclick="VendasView._editLiquido('${pedidoKey}',${liq})">✎</span>`;
 const liqCell = liqIcon + U.brl(liq);
-return `<tr>
+const _k=this._ok(r);
+return `<tr${this._sel.has(_k)?' style="background:rgba(229,72,77,.07)"':''}>
+<td><input type="checkbox" class="vnd-ck" data-ok="${encodeURIComponent(_k)}"${this._sel.has(_k)?' checked':''}></td>
 <td>${U.dataBR(r.data||'')}</td>
 <td>${U.mktBadge(r.marketplace,r.loja)}</td>
 <td class="mono" style="font-size:0.78em;white-space:nowrap">${r.sku||'—'}</td>
@@ -2781,7 +2866,8 @@ return `<tr>
 <td class="num ${lCls}">${U.brl(lucro)}</td>
 <td class="num ${mCls}">${mg.toFixed(1)}%</td>
 </tr>`;
-}).join('') || '<tr><td colspan="12" class="muted" style="text-align:center;padding:24px">Nenhuma venda no filtro atual.</td></tr>';
+}).join('') || '<tr><td colspan="13" class="muted" style="text-align:center;padding:24px">Nenhuma venda no filtro atual.</td></tr>';
+this._wireSel(slice);
 
 // --- Paginação ---
 const pagEl = document.getElementById('vnd-pagination');
@@ -2818,6 +2904,9 @@ this.render();
 };
 });
 
+const delBtn=document.getElementById('vnd-del'); if(delBtn) delBtn.onclick=()=>this._excluirSel();
+const exBtn=document.getElementById('vnd-excl-list'); if(exBtn) exBtn.onclick=()=>this._liberarExcluidos();
+this._contaExcl();
 // Export CSV
 const csvBtn = document.getElementById('vnd-export-csv');
 if(csvBtn) csvBtn.onclick = ()=>this.exportCsv();
