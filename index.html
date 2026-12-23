@@ -178,6 +178,7 @@ tr:hover .cp{opacity:.75}.cp:hover{opacity:1 !important;color:var(--brand)}.cp.c
 
 <div class="panel" id="mkt-comp-panel" style="margin-bottom:12px">
 <div class="panel-head"><h3><i class="fa-solid fa-scale-balanced"></i> Comparativo entre plataformas</h3><span class="muted" style="font-size:11.5px">período filtrado · Mercado Ads entra no Mercado Livre</span></div>
+<div id="mkt-share" style="display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;margin:2px 0 10px"></div>
 <div class="table-scroll"><table class="simple-table" id="mkt-comp"></table></div>
 </div>
 
@@ -2493,37 +2494,60 @@ mk(id,cfg){ if(typeof Chart==='undefined')return; if(State.charts[id]) State.cha
 _mktTable(){
 const tb=document.getElementById('mkt-comp'); if(!tb) return;
 const rows=State.filtered||[];
+// lojas por marketplace: só separa quando o canal tem mais de uma loja no período
+const lojasDe={};
+rows.forEach(r=>{ const m=r.marketplace||'—'; (lojasDe[m]=lojasDe[m]||new Set()).add(r.loja||'Principal'); });
+const nomeLoja=l=>l==='Principal'?'GBK':l;
 const g={};
 rows.forEach(r=>{
-const m=r.marketplace||'—';
-const x=g[m]||(g[m]={n:0,ped:new Set(),rb:0,tx:0,ll:0,custo:0});
-x.n+=(r.qtd||0); x.ped.add((r.loja||'')+'|'+(r.pedido||''));
+const m=r.marketplace||'—', l=r.loja||'Principal';
+const split=lojasDe[m].size>1;
+const key=split?m+'||'+l:m;
+const x=g[key]||(g[key]={nome:split?`${m} · ${nomeLoja(l)}`:m,mkt:m,idx:0,split,n:0,ped:new Set(),rb:0,tx:0,ll:0});
+x.n+=(r.qtd||0); x.ped.add(l+'|'+(r.pedido||''));
 x.rb+=r.receitaBruta||0; x.tx+=(r.taxas||0)+(r.frete||0)+(r.descontos||0); x.ll+=r.lucroLiquido||0;
 });
-// Mercado Ads (relatório importado) é custo do período e pertence ao Mercado Livre
+// Mercado Ads (relatório importado) é custo do período do Mercado Livre
 const adsml=(Compute.totals(rows).adsml)||0;
-if(adsml>0&&g['Mercado Livre']) g['Mercado Livre'].ll-=adsml;
-const lista=Object.keys(g).sort((a,b)=>g[b].rb-g[a].rb);
-if(!lista.length){ tb.innerHTML='<tr><td class="muted" style="text-align:center;padding:14px">Sem vendas no período filtrado.</td></tr>'; return; }
-const T=lista.reduce((s,m)=>({rb:s.rb+g[m].rb,tx:s.tx+g[m].tx,ll:s.ll+g[m].ll,ped:s.ped+g[m].ped.size}),{rb:0,tx:0,ll:0,ped:0});
+let adsLinha=null;
+if(adsml>0){
+const ml=Object.keys(g).filter(k=>g[k].mkt==='Mercado Livre');
+if(ml.length===1) g[ml[0]].ll-=adsml;           // um só ML: abate direto
+else adsLinha={nome:'Mercado Ads (custo do período)',ll:-adsml}; // ML dividido por loja: o relatório não informa a loja
+}
+const totMkt={}; Object.keys(g).forEach(k=>{ totMkt[g[k].mkt]=(totMkt[g[k].mkt]||0)+g[k].rb; });
+const lista=Object.keys(g).sort((a,b)=>(totMkt[g[b].mkt]-totMkt[g[a].mkt])||(g[b].rb-g[a].rb));
+const sh=document.getElementById('mkt-share');
+if(!lista.length){ tb.innerHTML='<tr><td class="muted" style="text-align:center;padding:14px">Sem vendas no período filtrado.</td></tr>'; if(sh) sh.innerHTML=''; return; }
+const T=lista.reduce((s,k)=>({rb:s.rb+g[k].rb,tx:s.tx+g[k].tx,ll:s.ll+g[k].ll,ped:s.ped+g[k].ped.size}),{rb:0,tx:0,ll:0,ped:0});
+if(adsLinha) T.ll+=adsLinha.ll;
+// cor de cada linha (lojas do mesmo canal ficam com tons diferentes da cor do canal)
+const vistos={};
+lista.forEach(k=>{ const m=g[k].mkt; g[k].idx=vistos[m]=(vistos[m]==null?0:vistos[m]+1); });
+const corDe=k=>{ const x=g[k]; const b=(MKT_BRAND[x.mkt]&&MKT_BRAND[x.mkt].bg)||'#9A9AA4'; return {bg:b,op:x.idx===0?1:Math.max(.4,1-x.idx*.38)}; };
+if(sh) sh.innerHTML=lista.map(k=>{ const x=g[k], pc=T.rb?x.rb/T.rb*100:0, c=corDe(k);
+return `<div title="${x.nome}: ${pc.toFixed(1)}% do faturamento" style="width:${pc}%;background:${c.bg};opacity:${c.op};min-width:${pc>0?3:0}px"></div>`; }).join('');
 const alvo=(State.config&&State.config.margemAlvo)||20;
-const linha=(nome,x,ped,cor,bold)=>{
+const num=(v)=>v.toLocaleString('pt-BR');
+const linha=(nome,x,ped,cor,op,bold)=>{
 const mg=x.rb?x.ll/x.rb*100:0, part=T.rb?x.rb/T.rb*100:0;
 const cls=mg<0?'neg':mg>=alvo?'pos':'';
 return `<tr${bold?' style="font-weight:700;background:var(--panel-2)"':''}>
-<td style="white-space:nowrap">${cor?`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${cor};margin-right:6px"></span>`:''}${nome}</td>
-<td class="num">${ped.toLocaleString('pt-BR')}</td>
+<td style="white-space:nowrap">${cor?`<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${cor};opacity:${op};margin-right:7px;vertical-align:-1px"></span>`:''}${nome}</td>
+<td class="num">${num(ped)}</td>
 <td class="num">${U.brl(x.rb)}</td>
-<td class="num" style="min-width:90px"><div style="display:flex;align-items:center;gap:6px;justify-content:flex-end"><div style="flex:1;max-width:50px;height:5px;background:var(--line);border-radius:3px"><div style="width:${Math.min(100,part).toFixed(0)}%;height:100%;background:${cor||'var(--brand-2)'};border-radius:3px"></div></div>${part.toFixed(1)}%</div></td>
+<td class="num">${part.toFixed(1)}%</td>
 <td class="num">${U.brl(ped?x.rb/ped:0)}</td>
 <td class="num">${x.rb?(x.tx/x.rb*100).toFixed(1):'0.0'}%</td>
 <td class="num ${x.ll<0?'neg':''}">${U.brl(x.ll)}</td>
 <td class="num ${cls}">${mg.toFixed(1)}%</td>
-<td class="num">${U.brl(ped?x.ll/ped:0)}</td></tr>`;
+<td class="num ${ped&&x.ll<0?'neg':''}">${U.brl(ped?x.ll/ped:0)}</td></tr>`;
 };
-const body=lista.map(m=>linha(m,g[m],g[m].ped.size,(MKT_BRAND[m]&&MKT_BRAND[m].bg)||null,false)).join('');
-const tot=linha('Total',T,T.ped,null,true);
-tb.innerHTML=`<thead><tr><th>Plataforma</th><th class="num">Pedidos</th><th class="num">Faturamento</th><th class="num">Participação</th><th class="num">Ticket médio</th><th class="num">Taxas+frete</th><th class="num">Lucro</th><th class="num">Margem</th><th class="num">Lucro/pedido</th></tr></thead><tbody>${body}${tot}</tbody>`;
+const body=lista.map(k=>{ const c=corDe(k); return linha(g[k].nome,g[k],g[k].ped.size,c.bg,c.op,false); }).join('');
+const adsHtml=adsLinha?`<tr><td style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--line);margin-right:7px;vertical-align:-1px"></span>${adsLinha.nome}</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num neg">${U.brl(adsLinha.ll)}</td><td class="num">—</td><td class="num">—</td></tr>`:'';
+const tot=linha('Total',T,T.ped,null,1,true);
+const th=(t,tip,cl)=>`<th class="${cl===undefined?'num':cl}" title="${tip}">${t}</th>`;
+tb.innerHTML=`<thead><tr>${th('Plataforma','Canal de venda. Canais com mais de uma loja aparecem divididos por loja (Principal = GBK).','')}${th('Pedidos','Pedidos únicos no período')}${th('Faturamento','Receita bruta vendida')}${th('Participação','Fatia da plataforma no faturamento total')}${th('Ticket médio','Faturamento ÷ pedidos')}${th('Taxas + frete','(Taxas + frete + descontos) ÷ faturamento')}${th('Lucro','Lucro líquido da plataforma no período')}${th('Margem','Lucro ÷ faturamento')}${th('Lucro por pedido','Lucro ÷ pedidos: quanto sobra, em média, em cada pedido')}</tr></thead><tbody>${body}${adsHtml}${tot}</tbody>`;
 },
 renderAll(){
 try{ this._mktTable(); }catch(e){ console.error('mktTable',e); }
